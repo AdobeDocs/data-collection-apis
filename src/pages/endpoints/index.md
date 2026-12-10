@@ -4,7 +4,7 @@ description: Learn what endpoints are available and how you can use them.
 ---
 # Data collection API endpoints
 
-The Adobe Experience Platform Edge Network provides an optimized way for you to send data to any Adobe Experience Cloud product or Adobe Experience Platform service.
+The Adobe Experience Platform Edge Network provides an optimized way for you to send data to any Adobe CX Enterprise product or Adobe Experience Platform service.
 
 You can use these API endpoints for various data collection, personalization, advertising and marketing use cases. Since they do not rely on any libraries to load, they provide a lightning-fast way to interact with the Edge Network and supported solutions.
 
