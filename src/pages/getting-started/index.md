@@ -54,14 +54,16 @@ You can use [Postman](https://www.postman.com/downloads/) to test API calls befo
    * URL: **`https://edge.adobedc.net/ee/v2/interact?datastreamId={DATASTREAM_ID}`**
    * Make sure that you replace `{DATASTREAM_ID}` with the Datastream ID copied from the Platform UI.
 1. Select the **Body** tab and set the content type to **raw JSON**.
-1. Paste the following into the body:
+1. Paste the following into the body. This example uses the non-authenticated `edge.adobedc.net` endpoint and explicitly sets a primary identity in `identityMap`.
+
+    If you adapt this example for authenticated server-to-server collection through `server.adobedc.net`, keep a primary identity on the event. The authenticated endpoint does not generate an ECID or read browser cookies, so an event without a primary identity is rejected with error code [`EXEG-0306-400`](error-codes.md#identity-and-consent-errors). You can use a first-party device ID (FPID) or another supported identity instead of an email address. See [Identity requirements](../endpoints/interact/index.md#identity-requirements) for details.
 
     ```json
     {
       "event": {
         "xdm": {
           "identityMap": {
-            "email": [
+            "Email": [
               {
                 "id": "user@example.com",
                 "primary": true

@@ -8,12 +8,25 @@ The `collect` endpoint sends a batch of events to a datastream.
 
 Use this endpoint when events are queued locally for a short period of time. For example, in mobile applications where a lack of network connection is common.
 
-Batch events do not necessarily need to belong to the same visitor, meaning that events can hold different identities within their `identityMap` object.
-
 This endpoint supports both [authenticated](../../getting-started/authentication.md) and non-authenticated events. The payload for each endpoint use an identical format. Make sure that you use the correct endpoint for your organization's use case.
 
 * Authenticated: **`POST https://server.adobedc.net/ee/v2/collect?datastreamId={Datastream ID}`**
 * Non-authenticated: **`POST https://edge.adobedc.net/ee/v2/collect?datastreamId={Datastream ID}`**
+
+## Identity requirements
+
+Unlike the [`interact`](../interact/index.md) endpoint, the `collect` endpoint never generates an ECID, on either authenticated or non-authenticated requests. Each event in the `events` array must provide its own identity that the Edge Network can use as the primary identity. You can meet this requirement in either of the following ways:
+
+* Set `"primary": true` on one identity in the event's `xdm.identityMap`, such as a hashed email address or a CRM ID.
+* Include an ECID or a first-party device ID (FPID) in the event's `xdm.identityMap`. When no identity is marked as primary, the Edge Network uses the ECID as the primary identity. If you send an FPID, the Edge Network derives an ECID from it and uses that ECID instead.
+
+Other identities that are not marked as primary, such as an email address on its own, do not meet this requirement.
+
+Events in the same batch do not need to belong to the same visitor, so each event can contain different identities. Do not assume that an identity in one event applies to other events in the batch. If any event does not have a primary identity, the Edge Network rejects the entire request with a `400 Bad Request` status and error code [`EXEG-0306-400`](../../getting-started/error-codes.md#identity-and-consent-errors). The error detail identifies the index of the event that is missing a primary identity.
+
+The examples below use FPIDs, but FPIDs are optional. Use the identity that fits your use case. If you use FPIDs, generate each one as a UUIDv4 value and send the same value on every event from the same device. See [First-party device IDs](https://experienceleague.adobe.com/en/docs/experience-platform/collection/identity/fpid) for more information.
+
+## Sample API calls
 
 <CodeBlock slots="heading, code" repeat="3" languages="CURL,CURL,JSON"/>
 
@@ -30,7 +43,7 @@ curl -X POST "https://edge.adobedc.net/ee/v2/collect?datastreamId={DATASTREAM_ID
                "FPID": [
                   {
                      "id": "79bf8e83-f708-414b-b1ed-5789ff33bf0b",
-                     "primary": "true"
+                     "primary": true
                   }
                ]
             },
@@ -53,7 +66,7 @@ curl -X POST "https://edge.adobedc.net/ee/v2/collect?datastreamId={DATASTREAM_ID
                "FPID": [
                   {
                      "id": "871e8460-a329-4e96-a5b6-ff359fb0afb9",
-                     "primary": "true"
+                     "primary": true
                   }
                ]
             },
@@ -90,7 +103,7 @@ curl -X POST "https://server.adobedc.net/ee/v2/collect?datastreamId={DATASTREAM_
                "FPID": [
                   {
                      "id": "79bf8e83-f708-414b-b1ed-5789ff33bf0b",
-                     "primary": "true"
+                     "primary": true
                   }
                ]
             },
@@ -113,7 +126,7 @@ curl -X POST "https://server.adobedc.net/ee/v2/collect?datastreamId={DATASTREAM_
                "FPID": [
                   {
                      "id": "871e8460-a329-4e96-a5b6-ff359fb0afb9",
-                     "primary": "true"
+                     "primary": true
                   }
                ]
             },
