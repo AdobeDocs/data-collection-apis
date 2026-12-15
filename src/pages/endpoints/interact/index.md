@@ -14,6 +14,22 @@ This endpoint supports both [authenticated](../../getting-started/authentication
 * Authenticated: **`POST https://server.adobedc.net/ee/v2/interact?datastreamId={Datastream ID}`**
 * Non-authenticated: **`POST https://edge.adobedc.net/ee/v2/interact?datastreamId={Datastream ID}`**
 
+## Identity requirements
+
+Identity handling depends on which endpoint you call, not on whether your code runs in a browser or on a server. Each event must have an identity that the Edge Network can use as the primary identity. You can meet this requirement in either of the following ways:
+
+* Set `"primary": true` on one identity in `event.xdm.identityMap`, such as a hashed email address or a CRM ID.
+* Include an ECID or a first-party device ID (FPID) in `event.xdm.identityMap`. When no identity is marked as primary, the Edge Network uses the ECID as the primary identity. If you send an FPID, the Edge Network derives an ECID from it and uses that ECID instead. The FPID itself is never used as the primary identity.
+
+The way that the Edge Network handles an event without an identity depends on the endpoint:
+
+* **Authenticated requests** (`server.adobedc.net`): The Edge Network does not read browser cookies or generate an ECID. If the event does not have a primary identity (for example, it contains only an email address that is not marked as primary), the Edge Network rejects it with error code [`EXEG-0306-400`](../../getting-started/error-codes.md#identity-and-consent-errors).
+* **Non-authenticated requests** (`edge.adobedc.net`): The Edge Network generates a new ECID and uses it as the primary identity. API calls do not carry the identity cookies that a browser stores, so every request without an identity creates a new ECID and counts as a new visitor. To identify the same device across requests, send the same FPID on each request, or include the visitor's ECID in `identityMap`.
+
+FPIDs are optional. Use them when you want to manage your own device identifier: the Edge Network always derives the same ECID from the same FPID within your organization, so the device keeps a consistent ECID across requests. Generate each FPID as a UUIDv4 value. See [First-party device IDs](https://experienceleague.adobe.com/en/docs/experience-platform/collection/identity/fpid) and [Using identityMap](https://experienceleague.adobe.com/en/docs/experience-platform/collection/identity/identity-map) for more information.
+
+## Sample API calls
+
 <CodeBlock slots="heading, code" repeat="3" languages="CURL,CURL,JSON"/>
 
 #### Non-authenticated request
